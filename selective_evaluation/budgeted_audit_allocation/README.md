@@ -2,19 +2,19 @@
 
 Synthetic simulation of audit budget allocation across cluster-correlated groups.
 
-## Research Question
+## Question
 
 With a limited audit budget, heterogeneous error rates, varying review costs, and within-cluster error correlation, how do simple allocation rules compare for estimating the overall population error rate?
 
-## Setup & Method
+## Method
 
-- **Simulation**: groups of clusters (10 cases each); cluster error counts follow a beta-binomial law with mean `error_rate` and intra-cluster correlation `ICC`. Population groups (clusters, cost, error rate): (1200, 1.0, 0.02), (1000, 1.5, 0.05), (800, 2.0, 0.10), (600, 2.5, 0.15), (400, 3.0, 0.25); population weights 0.30 / 0.25 / 0.20 / 0.15 / 0.10.
-- **Estimator**: stratified mean `θ_hat = Σ_g w_g ȳ_g` with Wald 95% interval `1.96 · sqrt(Σ_g w_g² (1 - n_g/M_g) s_g² / n_g)`.
-- **Policies**: `uniform` (population-weighted random), `stratified` (largest-remainder proportional), `neyman` (greedy variance reduction with pilot std), `ucb` (adaptive variance reduction with UCB exploration bonus on std).
+- **Simulation**: groups of clusters (10 cases each); cluster error counts follow a beta-binomial law with mean `error_rate` and intra-cluster correlation `ICC`. Groups (clusters, cost, error rate): (1200, 1.0, 0.02), (1000, 1.5, 0.05), (800, 2.0, 0.10), (600, 2.5, 0.15), (400, 3.0, 0.25); weights 0.30 / 0.25 / 0.20 / 0.15 / 0.10.
+- **Estimator**: stratified mean `θ_hat = Σ_g w_g ȳ_g`, Wald 95% interval `1.96 · sqrt(Σ_g w_g² (1 - n_g/M_g) s_g² / n_g)`.
+- **Policies**: `uniform` (population-weighted random), `stratified` (proportional allocation), `neyman` (greedy variance reduction with pilot std), `ucb` (adaptive variance reduction with UCB exploration bonus).
 - **Protocol** (`configs/full.yaml`): ICC=0.15, budget B=400 (pilot 12 per group costs 120), 300 replications, seed 0.
 - **Metrics**: estimation MSE, mean 95% CI half-width, empirical coverage, `Recall@B` (expected error mass captured `Σ n_g p_g / Σ M_g p_g`), mean samples.
 
-## Key Results
+## Results
 
 Main run (ICC=0.15, B=400, 300 replications):
 
@@ -29,7 +29,7 @@ MSE differences are small relative to replication noise. Pilot-based Neyman give
 
 ![Main metrics](results/policy_metrics.png)
 
-More: [budget curve](results/budget_curve.png) · [ICC effect](results/icc_effect.png) · [`results/main_summary.csv`](results/main_summary.csv) · [`results/budget_curve.csv`](results/budget_curve.csv) · [`results/icc_sweep.csv`](results/icc_sweep.csv) · [`results/manifest.json`](results/manifest.json).
+[budget curve](results/budget_curve.png) · [ICC effect](results/icc_effect.png) · [`results/main_summary.csv`](results/main_summary.csv) · [`results/budget_curve.csv`](results/budget_curve.csv) · [`results/icc_sweep.csv`](results/icc_sweep.csv) · [`results/manifest.json`](results/manifest.json)
 
 ## Reproduce
 
@@ -39,20 +39,10 @@ python -m pip install -e .
 python -m budgeted_audit_allocation.cli --config configs/smoke.yaml --output results_smoke
 ```
 
-Smoke (3 small groups, budget 40, 6 replications) runs in a few seconds on CPU, and `pytest -q` runs it end to end. Full run: `--config configs/full.yaml --output results` (about one minute on CPU).
+Smoke (3 small groups, budget 40, 6 replications) runs in seconds on CPU; `pytest -q` runs it end to end. Full run: `--config configs/full.yaml --output results` (~1 min on CPU).
 
 ## Limitations & Citation
 
-- Parametric beta-binomial population with known true rates; `Recall@B` is an expected error-mass share from those rates, not a realized audit detection score.
-- Five groups, one fixed cost/rate layout, a shared pilot, and Wald intervals; results illustrate policy behavior rather than optimality. The Neyman coverage drop is consistent with ignoring small-sample variance-estimation error in the Wald interval.
+Parametric beta-binomial population with known true rates; `Recall@B` is an expected error-mass share from those rates, not a realized audit detection score. Five groups, one fixed cost/rate layout, a shared pilot, and Wald intervals; results illustrate policy behavior rather than optimality. The Neyman coverage drop is consistent with ignoring small-sample variance-estimation error in the Wald interval.
 
-```bibtex
-@misc{lu2026budgetedaudit,
-  author = {Lu, Shiyuan},
-  title  = {Budgeted Audit Allocation: Baseline Policies under Cluster-Correlated Errors},
-  year   = {2026},
-  howpublished = {\url{https://github.com/CaminoLSY/Assay}}
-}
-```
-
-References: Neyman (1934); Cochran (1977) *Sampling Techniques*; Auer, Cesa-Bianchi & Fischer (2002).
+Neyman (1934); Cochran (1977) *Sampling Techniques*; Auer, Cesa-Bianchi & Fischer (2002).
