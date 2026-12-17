@@ -3,7 +3,7 @@
   "config": "full.yaml",
   "command": "python -m budgeted_audit_allocation.cli --config configs/full.yaml",
   "date_utc": "2026-12-17T08:05:08Z",
-  "git_commit": "7f716ae",
+  "git_commit": "6d013f0",
   "python": "3.14.6",
   "platform": "Windows-11-10.0.26300-SP0",
   "packages": {
