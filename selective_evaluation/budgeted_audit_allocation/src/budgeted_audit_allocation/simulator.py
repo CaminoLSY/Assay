@@ -1,11 +1,11 @@
 """Synthetic multi-group audit queue with cluster-correlated binary errors.
 
-Each group ``g`` has ``M_g`` clusters of ``m`` cases. A cluster's error count is
-drawn from a beta-binomial model with mean ``error_rate`` and intra-cluster
-correlation ``icc``. Reviewing a cluster costs ``cost_g`` budget units. Every
-policy spends a fixed pilot across all groups, then allocates the remaining
-budget according to its rule, and finally reports the stratified estimate of
-the population error rate with a Wald 95% interval.
+Each group ``g`` has a beta-binomial superpopulation of clusters of ``m`` cases
+with mean ``error_rate`` and intra-cluster correlation ``icc`` (sampled with
+replacement; no finite-population correction). Reviewing a cluster costs
+``cost_g`` budget units. Every policy spends a fixed pilot across all groups,
+then allocates the remaining budget, and reports the stratified estimate of the
+population error rate with a Wald 95% interval.
 """
 from __future__ import annotations
 
@@ -117,9 +117,7 @@ def simulate_replication(config: dict[str, Any], policy: str, rng: np.random.Gen
             variances[g] = float(np.var(samples[g], ddof=1))
         else:
             variances[g] = rates[g] * (1.0 - rates[g]) / cluster_size
-    variance_hat = float(
-        np.sum(weights**2 * (1.0 - counts / sizes) * variances / np.maximum(counts, 1))
-    )
+    variance_hat = float(np.sum(weights**2 * variances / np.maximum(counts, 1)))
     theta_hat = float(weights @ means)
     half_width = 1.96 * float(np.sqrt(max(variance_hat, 0.0)))
     recall = float(np.sum(counts * rates) / total_error_clusters)

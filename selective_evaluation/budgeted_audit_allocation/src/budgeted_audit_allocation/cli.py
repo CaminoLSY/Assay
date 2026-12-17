@@ -34,6 +34,7 @@ def _git_commit() -> str:
 def _summarize(rows: list[dict], keys: list[str]) -> pd.DataFrame:
     frame = pd.DataFrame(rows)
     grouped = frame.groupby(keys, as_index=False).agg(
+        n_replications=("mse", "count"),
         mse_mean=("mse", "mean"),
         mse_std=("mse", "std"),
         ci_half_width_mean=("ci_half_width", "mean"),
@@ -42,8 +43,9 @@ def _summarize(rows: list[dict], keys: list[str]) -> pd.DataFrame:
         recall_mean=("recall_at_budget", "mean"),
         recall_std=("recall_at_budget", "std"),
         total_samples_mean=("total_samples", "mean"),
-    )
-    return grouped.fillna(0.0)
+    ).fillna(0.0)
+    grouped["mse_se"] = grouped["mse_std"] / np.sqrt(grouped["n_replications"].clip(lower=1))
+    return grouped
 
 
 def _run_main(config: dict, replications: int, policies: list[str], seed: int) -> list[dict]:
@@ -57,7 +59,7 @@ def _run_main(config: dict, replications: int, policies: list[str], seed: int) -
 def _save_figures(main_summary: pd.DataFrame, budget_df: pd.DataFrame, icc_df: pd.DataFrame, out_dir: Path) -> None:
     fig, axes = plt.subplots(1, 2, figsize=(11, 4))
     x = np.arange(len(main_summary))
-    axes[0].bar(x, main_summary["mse_mean"], yerr=main_summary["mse_std"], capsize=3, color="#4c72b0")
+    axes[0].bar(x, main_summary["mse_mean"], yerr=main_summary["mse_se"], capsize=3, color="#4c72b0")
     axes[0].set_xticks(x)
     axes[0].set_xticklabels(main_summary["policy"])
     axes[0].set_ylabel("Estimation MSE")

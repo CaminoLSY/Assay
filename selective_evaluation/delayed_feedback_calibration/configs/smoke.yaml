@@ -1,0 +1,8 @@
+population: 300
+replications: 20
+delay_values: [0.0, 0.5]
+horizon: 1.0
+n_bins: 4
+seed: 0
+output_dir: results_smoke
+save_figures: true
