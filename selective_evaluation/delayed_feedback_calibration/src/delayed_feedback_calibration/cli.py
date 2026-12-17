@@ -30,26 +30,127 @@ def _git_commit() -> str:
         return "unknown"
 
 
+NAVY = "#1B365D"
+TERRA = "#C85A32"
+TEAL = "#2A7B6F"
+AMBER = "#D49A2A"
+INK = "#0F172A"
+MUTED = "#64748B"
+SPINE = "#475569"
+GRID = "#E2E8F0"
+
+METHOD_STYLE = {
+    "naive": ("Naive", TERRA, "-", "D", 2.1),
+    "ipw": ("IPW", AMBER, "--", "^", 1.9),
+    "dr": ("DR (AIPW)", NAVY, "-", "o", 2.1),
+    "calibrated": ("Calibrated KM", TEAL, "-.", "s", 1.9),
+}
+
+
+def _apply_style() -> None:
+    plt.rcParams.update({
+        "font.family": "sans-serif",
+        "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
+        "axes.edgecolor": SPINE,
+        "axes.linewidth": 0.85,
+        "xtick.color": SPINE,
+        "ytick.color": SPINE,
+        "xtick.direction": "out",
+        "ytick.direction": "out",
+        "xtick.major.size": 3.5,
+        "ytick.major.size": 3.5,
+        "xtick.major.width": 0.8,
+        "ytick.major.width": 0.8,
+        "text.color": INK,
+        "axes.labelcolor": INK,
+        "figure.facecolor": "#FFFFFF",
+        "axes.facecolor": "#FFFFFF",
+    })
+
+
+def _style_axis(ax: plt.Axes) -> None:
+    ax.spines["top"].set_visible(False)
+    ax.spines["right"].set_visible(False)
+    ax.grid(True, axis="y", color=GRID, linewidth=0.7, zorder=0)
+    ax.set_axisbelow(True)
+
+
 def _save_figure(summary: pd.DataFrame, out_dir: Path) -> None:
-    fig, axes = plt.subplots(1, 2, figsize=(11, 4))
-    for method in METHODS:
-        group = summary[summary["method"] == method].sort_values("delay")
-        axes[0].plot(group["delay"], group["bias"], marker="o", label=method)
-        axes[1].plot(group["delay"], group["coverage"], marker="o", label=method)
-    axes[0].axhline(0.0, color="#333333", linewidth=0.8)
-    axes[0].set_xlabel("delay level")
-    axes[0].set_ylabel("bias (estimate - truth)")
-    axes[0].set_title("Bias under delayed feedback")
-    axes[1].axhline(0.95, color="#333333", linestyle="--", linewidth=1, label="nominal 0.95")
-    axes[1].set_xlabel("delay level")
-    axes[1].set_ylabel("empirical coverage")
-    axes[1].set_ylim(0, 1.05)
-    axes[1].set_title("95% CI coverage")
+    _apply_style()
+    fig, axes = plt.subplots(1, 2, figsize=(10.4, 4.0), facecolor="#FFFFFF")
     for ax in axes:
-        ax.legend(fontsize=8)
-        ax.grid(alpha=0.3)
-    fig.tight_layout()
-    fig.savefig(out_dir / "delayed_feedback.png", dpi=150, bbox_inches="tight")
+        _style_axis(ax)
+
+    delays = sorted(summary["delay"].unique())
+    axes[0].axhline(0.0, color=SPINE, linewidth=0.9, zorder=1)
+    axes[1].axhspan(0.93, 0.97, color="#F1F5F9", zorder=0)
+    axes[1].axhline(0.95, color=SPINE, linestyle="--", linewidth=1.0, zorder=1)
+
+    for method in ("dr", "calibrated", "ipw", "naive"):
+        group = summary[summary["method"] == method].sort_values("delay")
+        if group.empty:
+            continue
+        label, color, ls, marker, lw = METHOD_STYLE.get(method, (method, NAVY, "-", "o", 1.8))
+        axes[0].plot(
+            group["delay"], group["bias"],
+            label=label, color=color, linestyle=ls, linewidth=lw,
+            marker=marker, markersize=5.5, markeredgecolor="#FFFFFF", markeredgewidth=0.7, zorder=3,
+        )
+        axes[1].plot(
+            group["delay"], group["coverage"],
+            label=label, color=color, linestyle=ls, linewidth=lw,
+            marker=marker, markersize=5.5, markeredgecolor="#FFFFFF", markeredgewidth=0.7, zorder=3,
+        )
+
+    naive_grp = summary[summary["method"] == "naive"].sort_values("delay")
+    if not naive_grp.empty:
+        end_row = naive_grp.iloc[-1]
+        axes[0].annotate(
+            f"Naive ({end_row['bias']:.3f})",
+            xy=(float(end_row["delay"]), float(end_row["bias"])),
+            xytext=(-8, 12), textcoords="offset points", ha="right",
+            fontsize=8.5, color=TERRA, fontweight="bold", zorder=4,
+        )
+        first_cov = naive_grp.iloc[0]
+        if float(first_cov["coverage"]) < 0.5:
+            axes[1].annotate(
+                f"Naive collapses\n({first_cov['coverage']:.2f} -> {end_row['coverage']:.2f})",
+                xy=(float(naive_grp.iloc[min(1, len(naive_grp) - 1)]["delay"]), float(naive_grp.iloc[min(1, len(naive_grp) - 1)]["coverage"])),
+                xytext=(0.24, 0.28), fontsize=8.5, color=TERRA, fontweight="medium",
+                arrowprops={"arrowstyle": "->", "color": TERRA, "lw": 0.9, "shrinkA": 2, "shrinkB": 5},
+                zorder=4,
+            )
+
+    max_d = max(delays) if delays else 0.75
+    min_d = min(delays) if delays else 0.0
+    axes[1].text(max_d + 0.015, 0.89, "nominal 0.95", ha="right", fontsize=8.3, color=SPINE)
+
+    axes[0].set_xlabel("Follow-up dropout rate (delay level)", fontsize=9.5, labelpad=6)
+    axes[0].set_ylabel("Estimation bias (estimate - truth)", fontsize=9.5, labelpad=6)
+    axes[0].set_title("Bias under selective & delayed feedback", loc="left", fontsize=10.5, fontweight="bold", pad=8)
+
+    axes[1].set_xlabel("Follow-up dropout rate (delay level)", fontsize=9.5, labelpad=6)
+    axes[1].set_ylabel("95% CI empirical coverage", fontsize=9.5, labelpad=6)
+    axes[1].set_ylim(-0.03, 1.06)
+    axes[1].set_title("95% CI coverage vs. nominal 0.95", loc="left", fontsize=10.5, fontweight="bold", pad=8)
+
+    for ax in axes:
+        ax.set_xticks(delays)
+        ax.set_xlim(min_d - 0.04, max_d + 0.05)
+
+    handles, labels = axes[0].get_legend_handles_labels()
+    fig.legend(handles, labels, loc="upper center", bbox_to_anchor=(0.5, 0.95), ncol=4, frameon=False, fontsize=9, columnspacing=1.4)
+    fig.suptitle(
+        "Selection and censoring bias under delayed outcome feedback",
+        x=0.015, ha="left", y=1.03, fontsize=11.5, fontweight="bold", color=INK,
+    )
+    fig.text(
+        0.015, 0.97,
+        "Inverse-weighting and doubly robust estimators remain near zero bias and nominal coverage",
+        ha="left", fontsize=9, color=MUTED,
+    )
+    fig.tight_layout(rect=(0, 0, 1, 0.88))
+    fig.savefig(out_dir / "delayed_feedback.png", dpi=240, bbox_inches="tight", facecolor="#FFFFFF", pad_inches=0.14)
     plt.close(fig)
 
 

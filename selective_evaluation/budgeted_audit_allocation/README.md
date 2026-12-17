@@ -16,6 +16,7 @@ Policies: uniform (population-weighted random), stratified (proportional allocat
 MSE differences are within replication noise; error bars in the figure are Monte Carlo standard errors (SD / sqrt(R)). Neyman gives slightly narrower intervals and more captured error mass but its Wald intervals under-cover (0.86; 0.75 at ICC=0.3), while stratified stays at 0.94. Budget and ICC sweeps: `results/budget_curve.csv`, `results/icc_sweep.csv`, figures in `results/`.
 
 ![policy metrics](results/policy_metrics.png)
+*Figure: Estimation MSE (mean +/- MC SE) and empirical 95% Wald interval coverage across policies (`B = 400`, `ICC = 0.15`, `R = 300`).*
 
 ## Run
 
@@ -27,3 +28,7 @@ python -m budgeted_audit_allocation.cli --config configs/smoke.yaml --output res
 Smoke takes a few seconds; `pytest` covers the whole path. Full run about a minute with `--config configs/full.yaml --output results`.
 
 Recall@B is the expected share of error mass captured from the true rates used by the simulator. Single fixed group layout, shared pilot, parametric beta-binomial population; not a claim of optimality. Classic references: Neyman (1934), Cochran (1977), Auer et al. (2002).
+
+## 中文摘要
+
+五组簇相关审核队列的预算分配仿真（超总体 beta-binomial，无有限总体校正）。在 ICC=0.15、预算 400、300 次重复下，各策略 MSE 差异在噪声内；pilot Neyman 的 95% 区间略窄但覆盖率只有 0.86（ICC=0.3 时 0.75），分层、均匀与 UCB 风格分配的覆盖率约 0.94-0.95。

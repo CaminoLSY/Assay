@@ -25,6 +25,7 @@ Synthetic study of selective exposure and delayed outcome feedback: comparing na
 Naive truncation accumulates bias as follow-up drops and its 95% intervals collapse; the three corrections stay near zero bias. IPW intervals are conservative (mean SE 0.027-0.036 vs DR 0.017-0.028) while empirical coverage stays nominal.
 
 ![delayed feedback](results/delayed_feedback.png)
+*Figure: Estimation bias and 95% CI empirical coverage across follow-up dropout rates (`R = 300` replications, `n = 1,500`).*
 
 Full table: `results/summary.csv`; replication-level rows: `results/replications.csv`.
 
@@ -38,3 +39,7 @@ python -m delayed_feedback_calibration.cli --config configs/smoke.yaml --output 
 Smoke runs in a few seconds on CPU and is covered by `pytest`. Full run: `--config configs/full.yaml --output results` (~25 seconds).
 
 Synthetic exponential/beta-binomial-free design with parametric censoring; estimands and coverage are specific to this simulation. References: Horvitz & Thompson (1952), Kaplan & Meier (1958), Robins, Rotnitzky & Zhao (1994).
+
+## 中文摘要
+
+选择曝光与延迟反馈的合成仿真：随提前流失比例从 0 升到 0.75，naive 截断估计的偏差从 -0.050 扩大到 -0.229，95% 覆盖率从 0.14 跌到 0；IPW、双重稳健与删失感知校准保持近零偏差，覆盖率为 0.92-1.00。
