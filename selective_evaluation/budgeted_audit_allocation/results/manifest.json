@@ -1,0 +1,22 @@
+{
+  "study": "budgeted_audit_allocation",
+  "config": "full.yaml",
+  "command": "python -m budgeted_audit_allocation.cli --config configs/full.yaml",
+  "date_utc": "2026-12-17T06:24:00Z",
+  "git_commit": "unknown",
+  "python": "3.14.6",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "packages": {
+    "numpy": "2.5.1",
+    "pandas": "3.0.5"
+  },
+  "seed": 0,
+  "icc": 0.15,
+  "budget": 400.0,
+  "policies": [
+    "uniform",
+    "stratified",
+    "neyman",
+    "ucb"
+  ]
+}

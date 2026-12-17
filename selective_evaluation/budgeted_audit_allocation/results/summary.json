@@ -1,0 +1,54 @@
+{
+  "study": "budgeted_audit_allocation",
+  "config": "full.yaml",
+  "icc": 0.15,
+  "budget": 400.0,
+  "pilot_per_group": 12,
+  "replications": 300,
+  "main": [
+    {
+      "policy": "neyman",
+      "mse_mean": 0.00011,
+      "mse_std": 0.00014,
+      "ci_half_width_mean": 0.0156,
+      "ci_half_width_std": 0.00187,
+      "coverage_mean": 0.85,
+      "recall_mean": 0.06284,
+      "recall_std": 0.00419,
+      "total_samples_mean": 206.82333
+    },
+    {
+      "policy": "stratified",
+      "mse_mean": 8e-05,
+      "mse_std": 0.0001,
+      "ci_half_width_mean": 0.01648,
+      "ci_half_width_std": 0.00131,
+      "coverage_mean": 0.94,
+      "recall_mean": 0.05715,
+      "recall_std": 0.0,
+      "total_samples_mean": 228.0
+    },
+    {
+      "policy": "ucb",
+      "mse_mean": 7e-05,
+      "mse_std": 9e-05,
+      "ci_half_width_mean": 0.01593,
+      "ci_half_width_std": 0.00137,
+      "coverage_mean": 0.93,
+      "recall_mean": 0.05974,
+      "recall_std": 0.00132,
+      "total_samples_mean": 218.97667
+    },
+    {
+      "policy": "uniform",
+      "mse_mean": 8e-05,
+      "mse_std": 0.00011,
+      "ci_half_width_mean": 0.01644,
+      "ci_half_width_std": 0.00154,
+      "coverage_mean": 0.94,
+      "recall_mean": 0.05991,
+      "recall_std": 0.00149,
+      "total_samples_mean": 219.81667
+    }
+  ]
+}

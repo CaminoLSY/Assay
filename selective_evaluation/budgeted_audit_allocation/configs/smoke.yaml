@@ -1,0 +1,17 @@
+groups:
+  - {name: g1, clusters: 200, cost: 1.0, error_rate: 0.03}
+  - {name: g2, clusters: 150, cost: 2.0, error_rate: 0.10}
+  - {name: g3, clusters: 100, cost: 3.0, error_rate: 0.20}
+cluster_size: 8
+icc: 0.1
+budget: 40
+pilot_per_group: 3
+replications: 6
+policies: [uniform, stratified, neyman, ucb]
+budget_curve: [20, 40]
+budget_curve_replications: 4
+icc_values: [0.0, 0.2]
+icc_replications: 4
+seed: 0
+output_dir: results_smoke
+save_figures: true
