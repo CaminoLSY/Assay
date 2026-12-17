@@ -108,7 +108,7 @@ def _save_figure(summary: pd.DataFrame, out_dir: Path) -> None:
         axes[0].annotate(
             f"Naive ({end_row['bias']:.3f})",
             xy=(float(end_row["delay"]), float(end_row["bias"])),
-            xytext=(-8, 12), textcoords="offset points", ha="right",
+            xytext=(-12, -3), textcoords="offset points", ha="right",
             fontsize=8.5, color=TERRA, fontweight="bold", zorder=4,
         )
         first_cov = naive_grp.iloc[0]

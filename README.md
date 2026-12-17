@@ -11,3 +11,6 @@ Selective evaluation, censoring calibration, and budget-constrained auditing sim
 *Figure: Estimation bias and empirical 95% CI coverage as outcome follow-up drops.*
 
 MIT License.
+## 中文
+
+选择性评测、删失校准与预算约束审计仿真：随延迟流失从 0 升到 0.75，naive 截断偏差从 -0.050 扩大到 -0.229 且覆盖率崩塌，IPW、双重稳健与校准 KM 保持良好校准；预算分配仿真中 pilot Neyman 的 Wald 区间覆盖不足（0.86，名义 0.95）。
