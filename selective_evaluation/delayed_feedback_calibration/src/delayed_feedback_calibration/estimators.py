@@ -220,12 +220,21 @@ def summarize_replications(frame: pd.DataFrame) -> pd.DataFrame:
     rows = []
     for (delay, method), group in frame.groupby(["delay", "method"]):
         err = group["estimate"] - group["theta_true"]
+        n = len(group)
+        bias = float(err.mean())
+        rmse = float(np.sqrt((err**2).mean()))
+        coverage = float(group["covered"].mean())
+        sq_err = err**2
+        rmse_mc_se = float(sq_err.std(ddof=1) / np.sqrt(n) / (2.0 * rmse)) if n > 1 and rmse > 0 else 0.0
         rows.append({
             "delay": float(delay),
             "method": method,
-            "bias": float(err.mean()),
-            "rmse": float(np.sqrt((err**2).mean())),
+            "bias": bias,
+            "bias_mc_se": float(err.std(ddof=1) / np.sqrt(n)) if n > 1 else 0.0,
+            "rmse": rmse,
+            "rmse_mc_se": rmse_mc_se,
             "mean_se": float(group["se"].mean()),
-            "coverage": float(group["covered"].mean()),
+            "coverage": coverage,
+            "coverage_mc_se": float(np.sqrt(coverage * (1.0 - coverage) / n)) if n else 0.0,
         })
     return pd.DataFrame(rows).sort_values(["delay", "method"]).reset_index(drop=True)

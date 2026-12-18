@@ -54,4 +54,4 @@ def test_summary_has_one_row_per_delay_and_method():
                 })
     summary = summarize_replications(pd.DataFrame(rows))
     assert len(summary) == 2 * len(METHODS)
-    assert {"bias", "rmse", "mean_se", "coverage"} <= set(summary.columns)
+    assert {"bias", "bias_mc_se", "rmse", "rmse_mc_se", "mean_se", "coverage", "coverage_mc_se"} <= set(summary.columns)
